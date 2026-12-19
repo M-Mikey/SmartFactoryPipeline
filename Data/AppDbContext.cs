@@ -19,7 +19,12 @@ namespace MachineData.Data
             public AppDbContext CreateDbContext(string[] args)
             {
                 var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-                optionsBuilder.UseOracle("User Id=SYSTEM;Password=oracle123;Data Source=localhost:1521/orclpdb");
+                var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
+                    ?? throw new InvalidOperationException(
+                        "Environment variable 'ConnectionStrings__DefaultConnection' is not set. " +
+                        "Set it to your Oracle connection string before running EF Core design-time commands, e.g. " +
+                        "$env:ConnectionStrings__DefaultConnection = \"User Id=...;Password=...;Data Source=localhost:1521/orclpdb\"");
+                optionsBuilder.UseOracle(connectionString);
 
                 return new AppDbContext(optionsBuilder.Options);
             }
